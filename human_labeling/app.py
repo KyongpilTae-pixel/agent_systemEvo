@@ -203,7 +203,7 @@ SUBSET_LABELS = {
     #   패널 = 두 앙상블 MIC 가 다른 Staph DAP·LEV. 근거 열: ref(안정성·간섭=무보관/무첨가 기준 MIC · 임상=bmd)·mic_base·mic_dxc·정답쪽
     "gp_daplev_stab": "운영비교 Staph DAP·LEV ★학습셋 차이 — 안정성 (17건 · 배포재현만 맞음 10) [소스 an_GP_S27안정성]",
     "gp_daplev_intf": "운영비교 Staph DAP·LEV 학습셋 차이 — 간섭물질 (18건 · baseline만 맞음 3) [소스 an_S27간섭물질GP]",
-    "gp_daplev_clin": "운영비교 Staph DAP·LEV 학습셋 차이 — 임상 d170 전체·학습 포함 (95건 · 배포재현만 16 · baseline만 9 · 둘다틀림 13) [소스 d170]",
+    "gp_daplev_clin": "운영비교 Staph DAP·LEV 학습셋 차이 — 임상 d170 전체·학습 포함·NotUsed 제외 (75건 · 배포재현만 10 · baseline만 9 · 둘다틀림 13) [소스 d170]",
     # ★2026-11-19 allnb(원본 Train+Test 학습 → d170 학습외) 상위 3구조 allnbcl 12판 중 ≥3판 반복 VME
     #   생성 = newmodel/data/gp_allnb_vme25.csv · 유형 = 운영도VME / 구조만VME
     "gp_allnb_vme": "allnb GP ★구조 반복 VME — 상위3구조 12판 중 ≥3 (49건 · Staph 42[운영도 29] · Ent 7[운영도 6])",
