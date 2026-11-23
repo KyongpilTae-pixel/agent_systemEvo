@@ -204,6 +204,12 @@ SUBSET_LABELS = {
     "gp_daplev_stab": "운영비교 Staph DAP·LEV ★학습셋 차이 — 안정성 (17건 · 배포재현만 맞음 10) [소스 an_GP_S27안정성]",
     "gp_daplev_intf": "운영비교 Staph DAP·LEV 학습셋 차이 — 간섭물질 (18건 · baseline만 맞음 3) [소스 an_S27간섭물질GP]",
     "gp_daplev_clin": "운영비교 Staph DAP·LEV 학습셋 차이 — 임상 d170 전체·학습 포함·NotUsed 제외 (75건 · 배포재현만 10 · baseline만 9 · 둘다틀림 13) [소스 d170]",
+    # ────────── GP baseline 일관성 실패 DAP·LEV + 기준 검체 (2026-11-23 사용자 "일관성 비교하는 것과 함께 볼 수 있게") ──────────
+    #   생성 = 2.5 newmodel/build_gp_consistency_subsets25.py · 정본 analytical 평가(기준 = 같은 균주 기준 검체의 모델 MIC 중앙값, bmd 아님)
+    #   패널 = baseline 앙상블 EA 실패(보관/간섭 검체) + 같은 균주×약제 기준 검체(Q087-1 · Q087-AE-1) — sample_id 순으로 나란히 뜬다
+    #   배지 = 이 두 소스의 모델 배지는 'GP baseline 앙상블' 판정이다
+    "gp_cons_stab_daplev": "운영비교 GP baseline ★일관성 실패 DAP·LEV + 기준 검체 — 안정성 (실패 17 · 기준 12 · Staph Q185 집중) [소스 an_GP_S27안정성]",
+    "gp_cons_intf_daplev": "운영비교 GP baseline 일관성 실패 DAP·LEV + 기준 검체 — 간섭물질 (실패 1 · 기준 3) [소스 an_S27간섭물질GP]",
     # ★2026-11-19 allnb(원본 Train+Test 학습 → d170 학습외) 상위 3구조 allnbcl 12판 중 ≥3판 반복 VME
     #   생성 = newmodel/data/gp_allnb_vme25.csv · 유형 = 운영도VME / 구조만VME
     "gp_allnb_vme": "allnb GP ★구조 반복 VME — 상위3구조 12판 중 ≥3 (49건 · Staph 42[운영도 29] · Ent 7[운영도 6])",
