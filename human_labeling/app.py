@@ -198,6 +198,12 @@ SUBSET_LABELS = {
     "gp_oponly_cells": "운영비교 GP 운영만 통과 셀 전체 패널 (135건 · 맥락용)",
     "gp_tpnc_me_up_ent": "운영비교 Ent ★tpnc만 ME(운영은 정상) — cl·fix 시드 ≥1/4 (26건 · LEV·LNZ 경계 다수)",
     "gp_cdncl_worse_sta": "운영비교 Staph ★cdn cl 열세 — 운영 정답·cdn cl 시드 ≥3/4 오류 (32건 · LNZ 14·TEI 7)",
+    # ────────── Staph DAP·LEV 학습셋 차이 (2026-11-23 사용자 "lev, dap 차이 나는 것을 검토할 수 있도록") ──────────
+    #   생성 = 2.5 newmodel/build_gp_daplev_subsets25.py · baseline(allnbcl) vs 배포재현(deployaxfixcl) ncctl 4시드 앙상블+g2n
+    #   패널 = 두 앙상블 MIC 가 다른 Staph DAP·LEV. 근거 열: ref(안정성·간섭=무보관/무첨가 기준 MIC · 임상=bmd)·mic_base·mic_dxc·정답쪽
+    "gp_daplev_stab": "운영비교 Staph DAP·LEV ★학습셋 차이 — 안정성 (17건 · 배포재현만 맞음 10) [소스 an_GP_S27안정성]",
+    "gp_daplev_intf": "운영비교 Staph DAP·LEV 학습셋 차이 — 간섭물질 (18건 · baseline만 맞음 3) [소스 an_S27간섭물질GP]",
+    "gp_daplev_clin": "운영비교 Staph DAP·LEV 학습셋 차이 — 임상 d170 학습외 (20건 · baseline만 맞음 4) [소스 d170]",
     # ★2026-11-19 allnb(원본 Train+Test 학습 → d170 학습외) 상위 3구조 allnbcl 12판 중 ≥3판 반복 VME
     #   생성 = newmodel/data/gp_allnb_vme25.csv · 유형 = 운영도VME / 구조만VME
     "gp_allnb_vme": "allnb GP ★구조 반복 VME — 상위3구조 12판 중 ≥3 (49건 · Staph 42[운영도 29] · Ent 7[운영도 6])",
