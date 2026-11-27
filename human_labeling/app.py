@@ -100,6 +100,16 @@ SOURCES = [
         "allinfo": None,
     },
     {
+        # ★CS 이슈(2026-11-27 사용자 "위 5개 label system에서 볼 수 있게") — dRAST_2.5_CS_ISSUE_2025 BMD 패널 202.
+        #   생성 = 2.5 newmodel/build_label_source_cs25.py · bmd = renew bmd_mic(정답 눈금 표시).
+        #   배지: 운영 = 장비 report.csv(웰 = allinfo drast_gng, R=성장) · v2026.11.25 = 신규 장비 모델.
+        "id": "d25_cs_issue",
+        "label": "dRAST2.5_CS이슈",
+        "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/cs_issue25_label_source.parquet",
+        "allinfo": None,
+    },
+    {
         # ★PA403 학습셋(2026-10-23 사용자 지시 "pa403 학습셋도 label system 에 올리자").
         #   왜 — PA403 Train 은 bmd 라벨과 이미지 성장이 **14.76%** 어긋난다(d170 EN 6.52%의 2.3배).
         #     그 잡음을 `cdn_full__pa403` 이 확신까지 포함해 배웠고(과신 +0.105 ·
@@ -526,6 +536,13 @@ SUBSET_LABELS.update({
     "repro_our_mismatch": "재현성 우리 불일치 (434)",
     "repro_op_only": "재현성 운영만 불일치 — 우리가 고침 (642)",
     "repro_both": "재현성 공통 불일치 — 어려운 패널 (153)",
+})
+
+# ────────── CS 이슈 — 신규 장비 모델 v2026.11.25 VME (2026-11-27) ──────────
+#   생성 = 2.5 newmodel/build_label_source_cs25.py · 소스 `dRAST2.5_CS이슈` 전용. 분석 = newmodel/analyze_cs_vme9_25.py
+SUBSET_LABELS.update({
+    "cs_vme_partial5": "VME CS이슈 ★신규 v2026.11.25 VME — control 정상·부분성장을 NG로 (5 · 기존 정답4/minE1)",
+    "cs_vme9": "VME CS이슈 신규 v2026.11.25 VME 전체 (MIC 바뀐 BMD 패널 9 · 느린 CoNS 4 포함)",
 })
 
 SUBSET_GROUPS = ["재현성", "PA", "EN", "VME", "운영비교", "궤적", "기술오류", "(옛 기준)"]
