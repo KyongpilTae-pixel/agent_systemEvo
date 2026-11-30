@@ -171,6 +171,25 @@ SOURCES = [
         "parquet": "/home/kptae/data/allinfo/d25/an_e27_bcbe_label_source.parquet",
         "allinfo": None,
     },
+    # ★2026-11 analytical 차수(2026-11-30 사용자 "신규 데이타도 label 시스템에 추가해줘") — 연구별 1개 데이터셋.
+    #   생성 = 2.5 newmodel/build_label_source_an1130_25.py · project_id = 202611_<하위연구>
+    #   (간섭항생제·간섭물질·안정성·혈액배양병; Daily_QC 제외). bmd 없음 → bmd_mic = 장비 report MIC(참고, 정답 눈금 없음).
+    #   배지: 운영 = 장비 report.csv · v2026.11.25 = 신규 장비 모델.
+    {
+        "id": "d25_an11_gp_s27", "label": "dRAST2.5_an11_GP_S27(11월)", "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/an11_gp_s27_label_source.parquet",
+        "allinfo": None,
+    },
+    {
+        "id": "d25_an11_gn_s26", "label": "dRAST2.5_an11_GN_S26(11월)", "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/an11_gn_s26_label_source.parquet",
+        "allinfo": None,
+    },
+    {
+        "id": "d25_an11_gn_e27", "label": "dRAST2.5_an11_GN_E27(11월)", "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/an11_gn_e27_label_source.parquet",
+        "allinfo": None,
+    },
     {
         "id": "sample_stability",
         "enabled": False,   # ★3.0 — 지금은 감춤(SHOW_30=1 로 되살린다)
@@ -538,11 +557,24 @@ SUBSET_LABELS.update({
     "repro_both": "재현성 공통 불일치 — 어려운 패널 (153)",
 })
 
+# ────────── EN 저성장 control VME — 장비 v2026.11.25 (2026-11-30) ──────────
+#   생성 = 2.5 newmodel/gf_rule_search25.py pooled_panels(EN · control 최대성장 < 126,100 · 장비 VME 있는 7검체(중복 1)) · 소스 dRAST2.5_d170
+SUBSET_LABELS.update({
+    "en_lowctl_vme": "VME EN 저성장 control ★장비 v2026.11.25 VME 패널 (17 · 7검체 · 전부 Train · GF 임계 검토)",
+    "en_lowctl_all": "VME EN 저성장 control VME 검체의 전 패널 (45 · 맥락용)",
+})
+
 # ────────── CS 이슈 — 신규 장비 모델 v2026.11.25 VME (2026-11-27) ──────────
 #   생성 = 2.5 newmodel/build_label_source_cs25.py · 소스 `dRAST2.5_CS이슈` 전용. 분석 = newmodel/analyze_cs_vme9_25.py
 SUBSET_LABELS.update({
     "cs_vme_partial5": "VME CS이슈 ★신규 v2026.11.25 VME — control 정상·부분성장을 NG로 (5 · 기존 정답4/minE1)",
     "cs_vme9": "VME CS이슈 신규 v2026.11.25 VME 전체 (MIC 바뀐 BMD 패널 9 · 느린 CoNS 4 포함)",
+})
+
+# ────────── 2026-11 analytical GP 간섭항생제 — v2026.11.25 EA 실패 (2026-11-30) ──────────
+#   생성 = 2.5 newmodel/build_label_source_an1130_25.py (fix2 평가: AE 배양병 인식 + 역순이름 정규화) · 소스 dRAST2.5_an11_GP_S27
+SUBSET_LABELS.update({
+    "an11_gp_ia_eafail": "운영비교 an11 GP 간섭항생제 ★신규 v2026.11.25 EA 실패 (25 · Q227 DAP/LNZ 21 · CRO×LEV 2)",
 })
 
 SUBSET_GROUPS = ["재현성", "PA", "EN", "VME", "운영비교", "궤적", "기술오류", "(옛 기준)"]
