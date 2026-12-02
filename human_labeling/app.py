@@ -190,6 +190,14 @@ SOURCES = [
         "parquet": "/home/kptae/data/allinfo/d25/an11_gn_e27_label_source.parquet",
         "allinfo": None,
     },
+    # ★2026 재현성 GP_S27(2026-12-02 사용자 "올려줘") — 324검체, project_id = 2026_Reproducibility_GP_S27.
+    #   생성 = 2.5 newmodel/build_label_source_repro_gps27_25.py · 사진 = 장비 판정 위치(POS01/POS02).
+    #   bmd 없음 → bmd_mic = 장비 report MIC(참고). 배지: 운영 = 장비 report · 신규 = v2026.11.25+LNZ t=-0.5.
+    {
+        "id": "d25_repro_gps27", "label": "dRAST2.5_재현성_GP_S27(2026)", "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/repro_gps27_label_source.parquet",
+        "allinfo": None,
+    },
     {
         "id": "sample_stability",
         "enabled": False,   # ★3.0 — 지금은 감춤(SHOW_30=1 로 되살린다)
