@@ -530,6 +530,9 @@ SUBSET_LABELS = {
     "acc_pos_fixed_labeled": "★정확도 POS 정정 — 이미 라벨된 패널(7건) · 재확인 필요",
     "acc_pos_fixed": "정확도 POS 정정 전체 (184건 · 295웰 교체)",
     "ecl_ctx_mid": "★E. cloacae complex CTX 중간 MIC(bmd 2~32) — d170 6 + 정확도 5 (11건)",
+    # ────────── EN ETP 비감수성 저판독 (2026-12-10 · 2.5 newmodel/ECL_ETP25_PLAN.md) ──────────
+    "etp_nons_under": "★EN ETP 비감수성 저판독 — bmd 비감수성인데 장비 v2026.11.24/25 가 낮게 (13 · 정확도 VME 3 포함)",
+    "etp_nons_all": "EN ETP 비감수성 전체 — bmd ≥1 (63 · 정확도 5 + d170 58)",
 }
 
 
