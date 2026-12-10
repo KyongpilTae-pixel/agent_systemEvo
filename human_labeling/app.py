@@ -526,6 +526,9 @@ SUBSET_LABELS = {
     "te_suspect": "기술오류 TE 의심 (기포·필름)",
     "frame_disorder": "기술오류 프레임 순서 이상",
     # ────────── E. cloacae CTX 저판독 (2026-12-10 · 2.5 newmodel/ECL_CTX25_PLAN.md 1-2) ──────────
+    # ────────── 정확도 셋 촬영위치(POS) 정정 (2026-12-10) — 장비 판정위치(allinfo 첫 행)와 다른 POS 를 보여주던 295웰 교체 ──────────
+    "acc_pos_fixed_labeled": "★정확도 POS 정정 — 이미 라벨된 패널(7건) · 재확인 필요",
+    "acc_pos_fixed": "정확도 POS 정정 전체 (184건 · 295웰 교체)",
     "ecl_ctx_mid": "★E. cloacae complex CTX 중간 MIC(bmd 2~32) — d170 6 + 정확도 5 (11건)",
 }
 
