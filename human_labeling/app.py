@@ -525,7 +525,8 @@ SUBSET_LABELS = {
     "late_growth": "궤적 늦게 시작(t5~t6 상승)",
     "te_suspect": "기술오류 TE 의심 (기포·필름)",
     "frame_disorder": "기술오류 프레임 순서 이상",
-
+    # ────────── E. cloacae CTX 저판독 (2026-12-10 · 2.5 newmodel/ECL_CTX25_PLAN.md 1-2) ──────────
+    "ecl_ctx_mid": "★E. cloacae complex CTX 중간 MIC(bmd 2~32) — d170 6 + 정확도 5 (11건)",
 }
 
 
