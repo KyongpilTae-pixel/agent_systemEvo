@@ -124,10 +124,12 @@ SOURCES = [
     },
     # ★FDA analytical 6셋 — 2.5 (2026-10-07 사용자 지시 "이 데이터셋들도 레이블 시스템에 넣어줘").
     #   d25 와 같은 `png25` 로더. 같은 서버에서 사이드바 최상위로 전환된다.
-    #   ⚠**bmd 정답이 없다** — 간섭물질·안정성은 control 검체 MIC 중앙값 대비 ±1희석으로 EA 를
-    #     재는 시험이라 BMD 를 안 낸다. 재현성과 같은 처리로 `bmd_mic` 칸에는
-    #     **운영 판정(drast_mic)** 을 참고값으로 넣고 `bmd_mic_order=None` 이라 눈금에
-    #     정답 표시가 뜨지 않는다(라벨이 모델/운영 쪽으로 끌려가지 않게).
+    #   ★2026-12-10 정정 — 실제 BMD 가 생겼다(qnt_algorithm/docs/2.5_*_linelist*_ALL_bmd.csv).
+    #     예전엔 'BMD 없음' 전제로 `bmd_mic` 칸에 운영/장비 MIC 를 참고값으로 넣었는데 이는 BMD 칸에
+    #     BMD 가 아닌 값이 보이는 **버그**였다. 지금은 an_*·an11_* 11개 소스 모두
+    #     bmd_mic = 실제 BMD + bmd_mic_order(눈금 정답 표시), BMD 없는 패널은 빈칸.
+    #     갱신 = drast_25_lrcn `python -m newmodel.map_analytical_bmd25 label`(행·idx 불변, 백업 .bak_<시각>).
+    #     ⚠빌더로 소스를 재생성하면 옛 값이 돌아오므로 재생성 뒤 반드시 다시 돌린다.
     #   ★BCBE 2종도 포함(2026-10-07 지시) — **평가는 대기**(bmd 부재)지만 라벨링은 가능하다.
     #     bmd 가 없는 셋이야말로 사람 판독이 유일한 기준이 된다.
     #   ★문제 검체 참고(우리만 실패 기준): Q237(K.pneumoniae)·Q127(E.coli)·Q185/Q182(S.aureus).
