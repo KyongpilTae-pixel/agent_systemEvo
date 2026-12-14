@@ -192,6 +192,20 @@ SOURCES = [
         "parquet": "/home/kptae/data/allinfo/d25/an11_gn_e27_label_source.parquet",
         "allinfo": None,
     },
+    # ★2026-08 원시험 간섭항생제 GN E27·S26(2026-12-14 사용자 "Q224-AE-1-E 로 검색이 안됨") — an11 은 11월 재시험 런만,
+    #   an_* 은 간섭항생제가 없어 원시험 IA 81런×2(Q222~Q226)가 빠져 있었다.
+    #   생성 = 2.5 newmodel/build_label_source_an08ia25.py · project_id = 202608_GN_<키트>_Interfering_Antibiotics
+    #   bmd = 실제 BMD(analytical_bmd25) · 배지 = 배포본 v2026.11.25 장비 calls.
+    {
+        "id": "d25_an08ia_gn_e27", "label": "dRAST2.5_an08_GN_E27간섭항생제(8월)", "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/an08ia_gn_e27_label_source.parquet",
+        "allinfo": None,
+    },
+    {
+        "id": "d25_an08ia_gn_s26", "label": "dRAST2.5_an08_GN_S26간섭항생제(8월)", "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/an08ia_gn_s26_label_source.parquet",
+        "allinfo": None,
+    },
     # ★2026 재현성 GP_S27(2026-12-02 사용자 "올려줘") — 324검체, project_id = 2026_Reproducibility_GP_S27.
     #   생성 = 2.5 newmodel/build_label_source_repro_gps27_25.py · 사진 = 장비 판정 위치(POS01/POS02).
     #   bmd 없음 → bmd_mic = 장비 report MIC(참고). 배지: 운영 = 장비 report · 신규 = v2026.11.25+LNZ t=-0.5.
