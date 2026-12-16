@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import uuid
 from datetime import datetime
@@ -21,7 +22,9 @@ SYSTEM_PROMPT = (config.HERE / "prompts/system.md").read_text()
 def _llm(messages: list[dict], with_tools: bool = True) -> dict:
     body = {"model": config.LLM_MODEL, "messages": messages, "temperature": 0.2,
             "max_tokens": config.LLM_MAX_TOKENS,
-            "chat_template_kwargs": {"enable_thinking": config.LLM_THINKING}}
+            "chat_template_kwargs": {"enable_thinking": config.LLM_THINKING}}   # vLLM 용
+    if config.LLM_REASONING_EFFORT:   # Ollama 용: chat_template_kwargs 를 무시하므로 "none" 으로 thinking 을 끈다
+        body["reasoning_effort"] = config.LLM_REASONING_EFFORT
     if with_tools:
         body["tools"] = tools.schemas()
         body["tool_choice"] = "auto"
@@ -37,11 +40,37 @@ def _audit(rec: dict):
         f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
 
 
+def _system_prompt() -> str:
+    """정적 규칙 + 지금 켜진 도구 목록. 같은 대화의 이전 답(예: 도구 추가 전 "도구가 없다")에 끌려가지 않게 현재 목록을 못박는다."""
+    names = ", ".join(t["function"]["name"] for t in tools.schemas())
+    s = SYSTEM_PROMPT + f"\n\n## 현재 사용 가능한 도구\n{names}\n" \
+        "이 대화의 이전 답변에서 어떤 도구가 없다고 했더라도 그것은 과거 상태다. 위 목록이 현재 사실이므로 필요하면 바로 호출한다.\n"
+    if os.environ.get("FILES_ROOTS"):
+        roots = ", ".join(i.split("=", 1)[0] for i in os.environ["FILES_ROOTS"].split(";") if "=" in i)
+        s += f"NAS 파일은 list_dir / find_files / read_file 로 읽는다(읽기 전용). 열람 가능 폴더: {roots}\n"
+    return s
+
+
+def _is_ui_task(user_messages: list[dict]) -> bool:
+    """Open WebUI 가 몰래 보내는 부가 작업(후속질문 제안·제목·태그 생성). 도구를 돌리면 GPU 를 낭비한다."""
+    last = next((m for m in reversed(user_messages) if m.get("role") == "user"), None)
+    c = (last or {}).get("content") or ""
+    return isinstance(c, str) and c.lstrip().startswith("### Task:")
+
+
 def run(user_messages: list[dict], user: str = "anonymous") -> Iterator[dict]:
     """이벤트: {"type":"tool","name","args"} · {"type":"tool_result","name","chars"} · {"type":"final","content"} · {"type":"error"}"""
     rid = uuid.uuid4().hex[:12]
     # 클라이언트가 보낸 system 은 버리고 우리 것을 쓴다 (규칙 우회 방지)
-    msgs = [{"role": "system", "content": SYSTEM_PROMPT}] + [
+    if _is_ui_task(user_messages):   # 도구 없이 한 번만 답한다 (감사 로그에도 남기지 않음)
+        try:
+            m = _llm([{"role": m["role"], "content": m.get("content") or ""} for m in user_messages
+                      if m.get("role") in ("user", "assistant")], with_tools=False)
+            yield {"type": "final", "content": (m.get("content") or "").strip()}
+        except Exception as e:  # noqa: BLE001
+            yield {"type": "error", "content": f"에이전트 오류: {type(e).__name__}: {e}"}
+        return
+    msgs = [{"role": "system", "content": _system_prompt()}] + [
         {"role": m["role"], "content": m.get("content") or ""} for m in user_messages
         if m.get("role") in ("user", "assistant")]
     _audit({"rid": rid, "t": time.time(), "user": user, "event": "request",

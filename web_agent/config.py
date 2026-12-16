@@ -12,6 +12,7 @@ LLM_BASE = os.environ.get("LLM_BASE", "http://127.0.0.1:8100/v1")
 LLM_KEY = os.environ.get("LLM_KEY", "local")
 LLM_MODEL = os.environ.get("LLM_MODEL", "qwen3.8-27b")   # 2026-09-30 bake-off 1위
 LLM_THINKING = os.environ.get("LLM_THINKING", "0") == "1"   # Qwen3 thinking. 컨텍스트 12k 라 기본 off
+LLM_REASONING_EFFORT = os.environ.get("LLM_REASONING_EFFORT", "")   # Ollama 배포: "none"(thinking 끔). vLLM 은 비움
 LLM_MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "2048"))
 
 # Agent 서버 — Open WebUI 가 이 주소를 OpenAI 호환 백엔드로 붙인다
