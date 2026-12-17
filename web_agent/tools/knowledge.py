@@ -107,6 +107,54 @@ def search_knowledge(query: str, k: int = 5):
                          "text": d["text"][:900]} for s, d in hits]}
 
 
+def _knowledge_files() -> list[Path]:
+    files: dict[Path, None] = {}
+    for g in config.KNOWLEDGE_GLOBS:
+        for p in sorted(config.ROOT.glob(g)):
+            files[p] = None
+    for p in config.EXTRA_KNOWLEDGE:
+        if p.exists():
+            files[p] = None
+    return list(files)
+
+
+@tool("read_knowledge",
+      "사내 문서 한 개를 통째로(또는 절 하나를) 읽는다. search_knowledge 결과의 source 경로나 "
+      "agent_system/DRAST_EVAL_AGENT_GUIDE.md 같은 문서 경로를 준다. section 을 비우면 목차와 앞부분을 준다. "
+      "NAS 파일은 read_file 을 쓴다.",
+      {"type": "object",
+       "properties": {"source": {"type": "string", "description": "문서 경로 (예: agent_system/DRAST_EVAL_AGENT_GUIDE.md)"},
+                      "section": {"type": "string", "description": "읽을 절 제목 일부 (예: '4.2', '재현성'). 비우면 목차+앞부분"}},
+       "required": ["source"]})
+def read_knowledge(source: str, section: str = ""):
+    want = source.replace("\\", "/").strip("/").lower()
+    match = [p for p in _knowledge_files() if p.as_posix().lower().endswith(want)]
+    if not match:
+        return {"error": f"문서 없음: {source} — search_knowledge 로 source 경로를 먼저 찾을 것"}
+    p = match[0]
+    text = p.read_text(encoding="utf-8", errors="replace")
+    heads = [l for l in text.splitlines() if l.startswith("#")]
+    rel = p.relative_to(config.ROOT).as_posix() if config.ROOT in p.parents else str(p)
+    if section:
+        lines, out, on, lvl = text.splitlines(), [], False, 0
+        for l in lines:
+            if l.startswith("#"):
+                n = len(l) - len(l.lstrip("#"))
+                if on and n <= lvl:
+                    break
+                if not on and section.lower() in l.lower():
+                    on, lvl = True, n
+            if on:
+                out.append(l)
+        if not out:
+            return {"source": rel, "error": f"절 없음: {section}", "목차": heads}
+        body = "\n".join(out)
+        return {"source": rel, "section": out[0], "text": body[:5000],
+                **({"주의": "절이 길어 앞 5000자만"} if len(body) > 5000 else {})}
+    return {"source": rel, "목차": heads, "앞부분": text[:3000],
+            "안내": "필요한 절은 section 에 제목 일부를 넣어 다시 읽을 것"}
+
+
 def _glossary_rows() -> list[tuple[str, str]]:
     """GLOSSARY.md 의 표 행과 불릿을 (키, 전체줄) 로 만든다."""
     rows = []

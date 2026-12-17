@@ -52,7 +52,7 @@ _DPAPI_ENTROPY = b"qnt-agent-nas"
 _conn_state: dict[str, float] = {}   # unc → 마지막 시도 시각 (성공 시 0 대신 -1)
 
 
-def _dpapi_decrypt(blob: bytes) -> str:
+def _dpapi_decrypt(blob: bytes, entropy: bytes = _DPAPI_ENTROPY) -> str:
     import ctypes
     from ctypes import wintypes
 
@@ -64,7 +64,7 @@ def _dpapi_decrypt(blob: bytes) -> str:
         return BLOB(len(b), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), buf
 
     bin_, k1 = mk(blob)
-    ent, k2 = mk(_DPAPI_ENTROPY)
+    ent, k2 = mk(entropy)
     out = BLOB()
     if not ctypes.windll.crypt32.CryptUnprotectData(ctypes.byref(bin_), None, ctypes.byref(ent), None, None,
                                                     0x1, ctypes.byref(out)):   # CRYPTPROTECT_UI_FORBIDDEN

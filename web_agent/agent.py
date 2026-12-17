@@ -34,6 +34,16 @@ def _llm(messages: list[dict], with_tools: bool = True) -> dict:
     return r.json()["choices"][0]["message"]
 
 
+def _shrink(msgs: list[dict], budget: int = 24000, keep_last: int = 3, cap: int = 400) -> list[dict]:
+    """도구 결과가 쌓여 모델 문맥(16k 토큰)을 넘지 않게, 오래된 도구 결과를 앞부분만 남긴다."""
+    if sum(len(m.get("content") or "") for m in msgs) <= budget:
+        return msgs
+    tool_idx = [i for i, m in enumerate(msgs) if m["role"] == "tool"]
+    old = set(tool_idx[:-keep_last])
+    return [{**m, "content": m["content"][:cap] + " …(앞 결과 축약)"} if i in old and len(m["content"]) > cap else m
+            for i, m in enumerate(msgs)]
+
+
 def _audit(rec: dict):
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)
     with open(config.LOG_DIR / f"audit_{datetime.now():%Y%m%d}.jsonl", "a") as f:
@@ -77,7 +87,7 @@ def run(user_messages: list[dict], user: str = "anonymous") -> Iterator[dict]:
             "question": msgs[-1]["content"] if msgs else ""})
     try:
         for rnd in range(config.MAX_TOOL_ROUNDS):
-            m = _llm(msgs)
+            m = _llm(_shrink(msgs))
             calls = m.get("tool_calls") or []
             if not calls:
                 content = (m.get("content") or "").strip()
@@ -95,7 +105,7 @@ def run(user_messages: list[dict], user: str = "anonymous") -> Iterator[dict]:
                 yield {"type": "tool_result", "name": name, "chars": len(out)}
                 msgs.append({"role": "tool", "tool_call_id": c["id"], "content": out})
         # 라운드 소진 → 도구 없이 지금까지로 답하게 한다
-        m = _llm(msgs + [{"role": "user", "content": "도구 호출 한도에 도달했다. 지금까지 결과만으로 답하라."}],
+        m = _llm(_shrink(msgs, budget=16000, keep_last=2) + [{"role": "user", "content": "도구 호출 한도에 도달했다. 지금까지 결과만으로 답하라."}],
                  with_tools=False)
         content = (m.get("content") or "").strip()
         _audit({"rid": rid, "t": time.time(), "event": "final", "round": "limit", "content": content})
