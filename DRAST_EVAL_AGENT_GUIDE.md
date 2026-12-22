@@ -15,10 +15,10 @@
 | ② git 최신 코드·모델 확인 | **가능** — `git_fetch` → `git_repos` / `git_log` / `git_show` / `model_registry` (+ NAS `X:\models\…\manifest.json`) | 저장소별 토큰 등록(`set_git_creds.ps1`) |
 | ③ 판정(추론) 실행 | **불가** | 작업 실행 도구 + Python 환경 2종 |
 | ④ 결과 읽기 | 장비가 이미 낸 결과(`_report.csv`, `NeuralNetReports\`)와 NAS 의 기존 평가 산출물은 가능 | — |
-| ⑤ 목적별 평가 | 기존 `*_summary.xlsx`·평가 결과 읽고 해석은 가능. **새로 채점은 불가** | 작업 실행 도구 |
+| ⑤ 목적별 평가 | **가능(채점만)** — `score_plan` → 사용자 승인 → `score_run` → `score_result` (§4.4). 장비 결과 `_report.csv` 또는 패널 표를 정본 평가기로 채점 | 2.5 IVDR accuracy·BCBE(EA 열 없는 입력)는 아직 불가 |
 
-★**규칙: 실행하지 않은 판정·채점 결과를 만들어 말하지 않는다.** ③⑤가 필요한 요청이면
-"지금은 실행 도구가 없어 기존 결과만 읽을 수 있다"고 먼저 말하고, 읽은 파일 경로를 근거로 답한다.
+★**규칙: 실행하지 않은 판정·채점 결과를 만들어 말하지 않는다.** ③(판정)이 필요한 요청이면
+"판정 실행 도구는 아직 없다"고 먼저 말하고, 장비가 이미 낸 결과로 채점(⑤)하는 것은 가능하다고 안내한다.
 
 ---
 
@@ -181,6 +181,23 @@
 - ★정본 간섭항생제 평가기는 병 이름 `FA`/`SA` 만 인식한다. `AE` 명명 데이터는 기준 중앙값이 전부 비어 전부 FAIL → 평가기 문제로 보고(정본 수정은 사용자 결정).
 - 약제 하나만 넣어 MIC 열이 전부 숫자면 엑셀이 정수로 읽어 평가기가 죽는다 → 문자열 유지.
 
+### 4.4 채점 도구 (score_plan → 승인 → score_run → score_result)
+
+| purpose | 입력 | 정본 평가기 (drastUtils, 받은 커밋 사본) |
+|---|---|---|
+| `accuracy_fda` | BMD 가 있는 패널 표, 또는 검체 폴더 + `bmd_path` | `evaluator.evaluateMics`→`summaryMics`(균종그룹×약제)→`getFDA_passFail`(예외규칙 미적용) + 스크리닝 NEG/POS 트랙(`evaluateNegPos`). evalEA 표기보정 적용 |
+| `reproducibility_fda` / `_ivdr` | 검체 폴더(장비 결과) 또는 패널 표 | `reproducibility.evaluate` → `evaluate_analytical/evaluate_reproducibility.py` |
+| `analytical_stability` / `_ia` / `_is` | 검체 폴더 또는 표 | `evaluate_analytical/evaluate_<연구>.py` |
+| `analytical_bcbe` | **EA 열이 있는 표만** | 평가기가 수집 단계의 EA 열을 평균낸다 → 장비 결과만으론 불가 |
+| `accuracy_ivdr` (2.5) | — | **아직 불가**: 2.5 정본(`ivdr_accuracy25`)이 drastUtils 에 없음. drastUtils `evaluate_bias.py` 기본값은 3.0 눈금(_for_fda)·3.0 truncation 이라 그대로 쓰면 가짜 bias |
+
+- 검체 폴더 입력: 2단계까지 `<sample_id>_<YYYYMMDDhhmm>` 폴더의 `_report.csv` 를 drastUtils `imageViewer/parse_reports.py` 로 읽고, 약어·균명은 `drast_db`(3.0=evo DB, 2.5=25 DB). `unused`·`Daily_QC`·`*_QC`·`Thumbnail` 제외.
+- 재현성·분석적 입력 규약(정본 `Reproducibility_summary.xlsx` 와 동일): 조합약제 MIC 는 앞 숫자만(`16/8`→`16`), 스크리닝 약제 MIC 는 비움. 원값은 `drast_mic_raw`.
+- ★2.5 분석적 sample_id 는 장비가 끝에 `-E` 같은 표시를 붙여 평가기 문법(대조군 토큰 수)과 어긋난다 → 계획이 **제거를 제안**하고, 사용자가 승인한 경우만 적용한다(결과에 `sample_id_끝_제거` 로 남음). 안 지우면 기준 검체를 못 찾아 전부 FAIL.
+- 결과 해석 필수 항목: 재현성 `blocked_by_n`·`표본부족_행`, 분석적 `기준결측_행`·`경고`·`경고_병이름`(간섭항생제 AE 명명).
+- 산출물: `C:\agent\work\jobs\<job_id>\` (panels.csv · cells.csv · result.json · 평가기 원본 xlsx · log.txt). drastUtils 에 없는 부속 파일(`FDA_drug_label.xlsx`)은 qnt_algorithm 정본 사본으로 보충하고 결과에 `보충파일` 로 남긴다.
+- 검증(2026-12-22, 학습 서버): FDA2023 임상 all_cases 를 `accuracy_fda` 로 채점 → 기존 정본 채점(`score_deployed_fda2023.score_cells`)과 **317셀 전부 일치**(fail_list 불일치 0, PASS 158=158).
+
 ---
 
 ## 5. 보고 규칙
@@ -204,7 +221,7 @@
 4. (도구 필요) `reproducibility.evaluate(..., mode='both')` → 약제별 PASS, `blocked_by_n` 구분.
 5. 장비 결과(`_report.csv`)로 같은 평가를 돌려 **운영 대비 셀 단위 변화** 보고.
 
-지금(도구 없음)은 1과, NAS 에 이미 있는 평가 결과 읽기까지만 하고, 나머지는 "실행 도구 필요"라고 답한다.
+지금은 1, 그리고 5(장비 결과로 `score_plan(reproducibility_fda, V:\MBDTeam\2026_Reproducibility_evo_v27)` → 승인 → `score_run`)까지 가능하다. 2~4(새 모델 판정)는 "판정 실행 도구 필요"라고 답한다.
 
 ---
 
@@ -213,7 +230,8 @@
 | 항목 | 내용 | 비고 |
 |---|---|---|
 | git 도구 | **완료(2026-12-17)** — 허용 5개 저장소 bare clone, push 없음, `C:\agent\work\repos` | 토큰: 저장소별 DPAPI 암호문 `secrets\git_creds.json` (`set_git_creds.ps1`) · 서버 인증서 지문 고정(불일치 시 실행 거부) |
-| 작업 실행 도구 | 허용 목록 스크립트(수집·판정·평가)만 비동기 실행, 상태 조회, 출력은 `C:\agent\work\jobs\<id>\` 에만 | NAS 에는 쓰지 않음. 실행 전 사용자 승인 |
+| 채점 도구 | **완료(2026-12-22)** — `score_plan`/`score_run`/`score_result`/`score_jobs`. 출력은 `C:\agent\work\jobs\<id>\` 에만, 승인(다음 메시지) 강제, 동시 1건 | 채점 venv `C:\agent\venv_score`(pandas 2.2.3) |
+| 판정 실행 도구 | 수집·판정 스크립트 비동기 실행 | 미구현 |
 | Python 환경 | 3.0 판정: Python 3.10 + PyTorch(GPU, fp16) · 2.5 판정: Python 3.8 + TF 2.3(CPU) · 평가: drastUtils 의존성 | agent 용 venv 와 분리 |
 | GPU | LLM(Qwen3.8-27B)이 24GB 중 ~17GB 사용 → 3.0 판정은 CPU 로 돌리거나 LLM 을 잠시 내린다 | |
 | 2.5 images.db 키 | 이미지 추출용 | `secrets\` 에만, 출력 금지 |

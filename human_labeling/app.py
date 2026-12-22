@@ -244,6 +244,25 @@ BMD_HIDDEN_DRUGS = {"CAZC", "CTXC", "HLG", "HLS", "CXS"}
 #   파일을 넣기만 하면 자동으로 잡히므로, 새 검토 목록이 생기면 CSV 만 떨구면 된다.
 SUBSET_DIR = os.path.join(HERE, "subsets")
 SUBSET_LABELS = {
+    # ────────── 재현성 GP_S27 GP10 판독 쟁점 (2026-12-22 사용자 "올려줘") ──────────
+    #   생성 = 2.5 newmodel/build_repro_gp10_subsets25.py · 소스 dRAST2.5_재현성_GP_S27(2026)
+    #   12 Staph 균주 중 GP10 만 무너진다(장비 전약제 ±1 일치율 88.9% vs 나머지 92.6~98.8%).
+    #   LNZ 는 **사이트 3 만 전건 8·>8(=R)**, 사이트 1·2 는 1~4(=S). 공식 채점기도 장비 LNZ site3 93.8%.
+    #   새 모델은 site3 을 4 로 끌어내려 R 10→3, LNZ FAIL→PASS. 어느 쪽이 맞는지는 사람 판독이 가른다.
+    #   ⚠GP10 에 **BMD 가 없다** · ⚠이 소스의 `bmd_mic` 는 BMD 가 아니라 **장비 MIC 참고값** → `b` 로 끄고 판독할 것.
+    "repro_gps27_gp10_lnz": "재현성 GP_S27 ★GP10 LNZ — 사이트3 만 R(8·>8), 1·2 는 S (48건 = GP10 24 + 대조 GP12 24)",
+    "repro_gps27_gp10_lnzlev": "재현성 GP_S27 GP10 LNZ+LEV — 이 균주에서 함께 무너진 두 약제 (48건)",
+    "repro_gps27_gp10_all": "재현성 GP_S27 GP10 전 약제 — 균주 자체가 까다로운지 확인용 (216건)",
+    # ────────── 재현성 GP_S27 E. faecalis LNZ 상향 (2026-12-22 사용자 "이 건을 label system에서 볼 수 있게 해줘") ──────────
+    #   생성 = 2.5 newmodel/build_repro_lnz_subsets25.py · 소스 dRAST2.5_재현성_GP_S27(2026)
+    #   새 모델 gp_ent_ncdiff_ens4 가 장비 `2`(S) 를 `4`(I) 로 올린다. Enterococcus LNZ bp S≤2·R≥8 → `4`=I.
+    #   ⚠재현성 기준값은 site×strain 최빈이라 전체가 올라가면 기준선도 올라간다
+    #     (일치율 95.3→100.0 인데 MIC 4 이상 런은 34→94) → 채점으로는 안 잡힌다. 사람 판독이 가른다.
+    #   ⚠이 소스의 `bmd_mic` 는 **BMD 가 아니라 장비 MIC 참고값**이다(재현성엔 BMD 없음).
+    #     독립 판독하려면 `b` 로 끄고 매길 것.
+    "repro_gps27_lnz_up": "재현성 GP_S27 ★E. faecalis LNZ 상향 — 장비 2(S) → 새 모델 4(I) (64건 · 4 웰이 진짜 자랐나)",
+    "repro_gps27_lnz_sitesplit": "재현성 GP_S27 E. faecalis LNZ 사이트 간 기준값 불일치 균주 (144건 · GP13·16·18·19·20·22)",
+    "repro_gps27_lnz_all": "재현성 GP_S27 E. faecalis LNZ 전체 (234건 · 맥락용)",
     # ────────── GP 운영만 통과 셀 (2026-11-17 사용자 "운영만 통과하는 셀에 대해서 운영만 맞히는 것") ──────────
     #   생성 = 2.5 newmodel/build_gp_oponly_subsets25.py · 축 = 배포재현 수정 조립(daxfix) Test · 소스 dRAST2.5_d170
     #   셀 = 운영 LRCN(배포 가중치 재추론 6h) PASS 인데 LRCN 재학습(fix·cl·clwv) 시드 ≥3/4 FAIL

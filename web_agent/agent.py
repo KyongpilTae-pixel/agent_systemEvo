@@ -83,6 +83,7 @@ def run(user_messages: list[dict], user: str = "anonymous") -> Iterator[dict]:
     msgs = [{"role": "system", "content": _system_prompt()}] + [
         {"role": m["role"], "content": m.get("content") or ""} for m in user_messages
         if m.get("role") in ("user", "assistant")]
+    last_user = next((m["content"] for m in reversed(msgs) if m["role"] == "user"), "") or ""
     _audit({"rid": rid, "t": time.time(), "user": user, "event": "request",
             "question": msgs[-1]["content"] if msgs else ""})
     try:
@@ -99,6 +100,7 @@ def run(user_messages: list[dict], user: str = "anonymous") -> Iterator[dict]:
                 name, args = c["function"]["name"], c["function"].get("arguments") or "{}"
                 yield {"type": "tool", "name": name, "args": args}
                 t0 = time.time()
+                tools.CTX.set({"rid": rid, "user_text": last_user})
                 out = tools.run(name, args)
                 _audit({"rid": rid, "t": time.time(), "event": "tool", "round": rnd, "name": name,
                         "args": args, "sec": round(time.time() - t0, 2), "result_head": out[:500]})

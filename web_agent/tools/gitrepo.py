@@ -78,7 +78,7 @@ def _creds(repo: str) -> tuple[str, str] | None:
 def _git(repo: str, *args: str, timeout: int = 120, auth: bool = False) -> str:
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
     cfg = [("credential.helper", "")]   # Git Credential Manager 창·저장이 끼어들지 않게 (토큰은 헤더로만)
-    if any(a.startswith(SWGIT) for a in args) or args[0] in ("fetch", "clone"):
+    if any(a.startswith(SWGIT) for a in args) or any(a in ("fetch", "clone", "ls-remote", "pull") for a in args):
         _check_swgit_cert()   # 지문 확인 통과 시에만 swgit 주소의 git 자체 검증을 끈다
         cfg.append((f"http.https://{SWGIT_HOST}:{SWGIT_PORT}/.sslVerify", "false"))
     if auth:
@@ -244,11 +244,15 @@ def model_registry(version: str, organism: str = "", drug: str = "", ref: str = 
         q = lambda sql, *a: [dict(r) for r in con.execute(sql, a).fetchall()]
         if version == "3.0":
             dfilt = " AND upper(antimicrobial)=?" if dr else ""
-            args = (o, dr) if dr else (o,)
+            # DB 는 종=약어("S. aureus"), 속=전체이름("Staphylococcus"). 전체 학명("Staphylococcus aureus")도 받도록 변환
+            w = organism.replace(".", ". ").split()
+            o_sp, o_ge = o, o
+            if len(w) >= 2 and not w[0].endswith(".") and len(w[0]) > 2:
+                o_sp, o_ge = f"%{w[0][0].upper()}. {w[1].lower()}%", f"%{w[0]}%"
             sp = q(f"SELECT short_name, antimicrobial, model, decision_time, model_4, model_5 FROM species_map "
-                   f"WHERE short_name LIKE ?{dfilt} ORDER BY short_name, antimicrobial LIMIT 80", *args)
+                   f"WHERE short_name LIKE ?{dfilt} ORDER BY short_name, antimicrobial LIMIT 80", *((o_sp, dr) if dr else (o_sp,)))
             ge = q(f"SELECT genus, antimicrobial, model, decision_time FROM genus_map "
-                   f"WHERE genus LIKE ?{dfilt} ORDER BY genus, antimicrobial LIMIT 80", *args)
+                   f"WHERE genus LIKE ?{dfilt} ORDER BY genus, antimicrobial LIMIT 80", *((o_ge, dr) if dr else (o_ge,)))
             res = {"species_map(우선)": sp, "genus_map(종에 없을 때)": ge,
                    "규칙": "종(short_name) 행이 있으면 그 모델, 없으면 속(genus) 기본값. decision_time 3/4→model_4, 5→model_5, 6→model"}
         else:

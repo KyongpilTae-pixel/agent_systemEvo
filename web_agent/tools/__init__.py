@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import traceback
 from dataclasses import dataclass
@@ -26,6 +27,8 @@ class Tool:
 
 
 REGISTRY: dict[str, Tool] = {}
+# 요청 맥락(rid·사용자 최신 문장) — agent.run 이 도구 호출 직전에 넣는다. 승인이 필요한 도구(score_run)가 읽는다
+CTX: contextvars.ContextVar[dict] = contextvars.ContextVar("agent_ctx", default={})
 
 
 def tool(name: str, description: str, parameters: dict, grade: str = "R"):
