@@ -218,6 +218,22 @@ SOURCES = [
         "parquet": "/home/kptae/data/allinfo/d25/an08ia_gn_s26_label_source.parquet",
         "allinfo": None,
     },
+    # ★분석적 GP_S27 추가 수집 13런 (2026-12-24 사용자 "label system에도 올려줘") — IA 10런 · 안정성 3런(18H 조건 신규).
+    #   생성 = 2.5 newmodel/append_label_source_an1224_25.py · project_id = 202612_<하위연구>
+    #   ★**반드시 목록 맨 뒤**에 둔다: idx 는 소스 순서로 매겨지므로 중간에 끼우면 뒤 소스 idx 가 전부 밀려
+    #     idx 로 걸어둔 딥링크가 어긋난다(11월 소스에 덧붙였을 때 재현성이 +110 밀리는 것을 실측해 되돌렸다).
+    #   bmd_mic = 실제 BMD. 신규 런은 analytical_bmd25 에 sample_id_long 이 없어 **균주(strain_no)×약제** 로 매핑
+    #     (Q087·Q227 은 약제별 고유 BMD 1개임을 확인). 6약제 60행, AMP·HLG·BPR·CTR·CXS 는 표에 없어 빈칸.
+    #   평가 = newmodel/output/analytical1130_25/gp_s27_v1224all (8026 카탈로그 2026-12-24 묶음).
+    #   ★CRO-0D 교체(2026-12-24 사용자 "unused는 평가에서 제외하는 것들이야"): 11월 소스의
+    #     `Q227-CRO-AE-0D-1/2/3_202611271349`·`Q087-LY-1/2/3_202611101020` 은 그 뒤 NAS `unused/` 로 빠진
+    #     **평가 제외 런**이다(라벨 소스에서는 idx 보존을 위해 지우지 않았다 — 보더라도 평가엔 안 쓴다).
+    #     CRO-0D 현행 런은 여기 있는 `Q227-AE-CRO-0D-1/2_202611151458`·`-3_202611141653`(Decision Error 0).
+    {
+        "id": "d25_an1224_gp_s27", "label": "dRAST2.5_an1224_GP_S27추가(12월)", "loader": "png25",
+        "parquet": "/home/kptae/data/allinfo/d25/an1224_gp_s27_label_source.parquet",
+        "allinfo": None,
+    },
     {
         "id": "sample_stability",
         "enabled": False,   # ★3.0 — 지금은 감춤(SHOW_30=1 로 되살린다)
@@ -638,6 +654,33 @@ SUBSET_LABELS.update({
 #   생성 = 2.5 newmodel/build_label_source_an1130_25.py (fix2 평가: AE 배양병 인식 + 역순이름 정규화) · 소스 dRAST2.5_an11_GP_S27
 SUBSET_LABELS.update({
     "an11_gp_ia_eafail": "운영비교 an11 GP 간섭항생제 ★신규 v2026.11.25 EA 실패 (25 · Q227 DAP/LNZ 21 · CRO×LEV 2)",
+})
+
+# ────────── 분석적 GP_S27 추가 수집 10런 (2026-12-24 사용자 "label system에도 올려줘") ──────────
+#   추가 = 2.5 newmodel/append_label_source_an1224_25.py — **소스 재생성 없이 append**(idx 보존, mtime 보존).
+#   project_id = 202612_<하위연구> · 소스 `dRAST2.5_an11_GP_S27(11월)` 안에 들어간다(같은 parquet).
+#   BMD = analytical_bmd25 를 **균주(strain_no)×약제** 로 매핑(신규 런은 sample_id_long 이 BMD 표에 없다).
+#   평가 = output/analytical1130_25/gp_s27_v1224all (8026 카탈로그 2026-12-24 묶음).
+SUBSET_LABELS.update({
+    "an_gp_s27_1224_new": "운영비교 an 1224 GP_S27 추가수집 13런 전 패널 (143 · IA 10런 110 · 안정성 3런 33, 18H·CRO-0D 교체 포함)",
+    "an_gp_s27_1224_eafail": "운영비교 an 1224 GP_S27 추가분 ★배포본 EA 실패 (7 · 18H LNZ 1 · CRO-0D 4 · DAP 2)",
+})
+
+# ────────── E. coli Q127 × CTX 저판독 확증 (2026-12-24 사용자 "Q127 CTX 웰 이미지를 5058 에 올려 육안 8 을 사람 판독으로 확증") ──────────
+#   생성 = 2.5 newmodel/build_q127_ctx_subsets25.py · ★소스 추가 없음(기존 분석적 소스 7종에 이미 전부 있다)
+#   E. coli × CTX 는 GN 분석적 저판독 1위(운영 gap −1.80 · 배포본 −1.43 희석단계)이고 원인은 Q127 단일 균주
+#   (CTX 173행 중 126 = 73%). Q127 제외 시 배포본 −0.04 로 정상이 된다.
+#   ★Q127 은 저성장 균주가 아니다 — 전 약제 평균 gap −0.26(Q222 −0.24 · Q237 −0.17 과 같은 수준),
+#     판정시각 5~6h 정상. 오직 CTX 에서만 −2.35 다.
+#   BMD 는 `>8`/`>32`/`>=64` 인데 장비·배포본·팀 육안판정·control median 이 **모두 8 근처로 일치**한다
+#     → random error 가 아니라 BMD ↔ dRAST 배양의 계통 괴리로 보인다. 반복을 늘려도 8 이 더 나온다.
+#   ⚠이 소스들의 `bmd_mic` 는 실제 BMD 다. 독립 판독하려면 `b` 로 꺼 두고 매길 것 — 그게 이 검토의 요점이다.
+#   판독이 "8 이 맞다" 로 모이면 모델 문제가 아니라 기준값 문제로 정리된다(n수 보충으로는 해소 불가).
+#   평가 근거 = output/analytical1130_25/ecoli_ctx25/report.html (8026 카탈로그 2026-12-24 묶음)
+SUBSET_LABELS.update({
+    "ecoli_ctx_q127": "EN ★E. coli Q127 × CTX 전체 — BMD >=64 인데 판독 8 (126 · 7개 하위연구에 분산)",
+    "ecoli_ctx_q127_hard": "EN ★Q127 × CTX 2희석 이상 저판독 — '8 이 맞나' 를 가장 세게 묻는 패널 (74)",
+    "ecoli_ctx_ref": "EN 대조 — 같은 CTX 에서 BMD 와 ±1 이내로 맞은 타 균주 (15 · Q222 9 · Q237 6, 판독 눈높이 기준)",
 })
 
 SUBSET_GROUPS = ["재현성", "PA", "EN", "VME", "운영비교", "궤적", "기술오류", "(옛 기준)"]
