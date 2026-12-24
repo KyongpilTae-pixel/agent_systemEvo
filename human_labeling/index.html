@@ -376,7 +376,10 @@
 const $ = (s, r=document) => r.querySelector(s);
 let SAMPLES = [];
 // ★서브셋 필터 — 검토 목록(운영만 맞힘 등)만 골라 본다. 브라우저에 기억된다.
-let subsetFilter = localStorage.getItem('subsetFilter') || '';
+// ★주소의 ?subset=<id> 를 우선한다 (2026-12-24 사용자 "labeling할 수 있는 link 만들어줘").
+//   링크를 받은 사람 화면에서 그 검토 목록이 바로 골라진 채로 열린다. 없으면 종전처럼 마지막 선택을 쓴다.
+let subsetFilter = new URLSearchParams(location.search).get('subset')
+  || localStorage.getItem('subsetFilter') || '';
 // ★bmd 있는 것만 보기(2026-09-14). 소스 6,020 중 2,483(41%)이 bmd 결측이고 프로젝트
 //   단위로 갈린다(202408_KNUH 0% · SNUH_2019 99.5%). bmd 가 없으면 화면의
 //   `bmd · 운영 · 구조모델` 세 칸이 다 비어 교차검증이 안 되므로 걸러 볼 수 있게 한다.
@@ -1012,6 +1015,7 @@ function syncUrl(d) {
   const q = new URLSearchParams({
     project_id: d.project_id, sample_id: d.sample_id, antimicrobial: d.antimicrobial
   });
+  if (subsetFilter) q.set('subset', subsetFilter);   // 링크를 복사해도 검토 목록이 따라가게
   history.replaceState(null, '', location.pathname + '?' + q.toString());
 }
 
